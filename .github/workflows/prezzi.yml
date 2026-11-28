@@ -12,17 +12,19 @@ jobs:
   scarica:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Scarica prezzi
         run: MANCANTI="$RUNNER_TEMP/mancanti.txt" bash prezzi/scarica.sh
       - name: Aggiorna fine mese
         run: perl prezzi/fine-mese.pl prezzi/giornalieri.csv prezzi/fine-mese.csv
+      - name: Controlla prezzi mancanti o fermi
+        run: OGGI="$(TZ=Europe/Rome date +%F)" perl prezzi/controlla.pl prezzi/elenco.tsv prezzi/giornalieri.csv "$RUNNER_TEMP/mancanti.txt" prezzi/assenze.tsv || touch "$RUNNER_TEMP/avviso"
       - name: Salva
         run: |
           git config user.name "prezzi-bot"
           git config user.email "prezzi-bot@users.noreply.github.com"
-          git add prezzi/giornalieri.csv prezzi/fine-mese.csv
+          git add prezzi/giornalieri.csv prezzi/fine-mese.csv prezzi/assenze.tsv
           git diff --cached --quiet || git commit -m "Prezzi $(TZ=Europe/Rome date +%F)"
           git pull --rebase -q origin main && git push
-      - name: Controlla prezzi mancanti o fermi
-        run: OGGI="$(TZ=Europe/Rome date +%F)" perl prezzi/controlla.pl prezzi/elenco.tsv prezzi/giornalieri.csv "$RUNNER_TEMP/mancanti.txt"
+      - name: Avviso email se qualche prezzo manca
+        run: if [ -f "$RUNNER_TEMP/avviso" ]; then echo "vedi gli errori del passo Controlla"; exit 1; fi
