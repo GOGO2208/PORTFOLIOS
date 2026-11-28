@@ -9,6 +9,7 @@
   const ordineTipo = { pmc_iniziale: 0, trasferimento: 1, acquisto: 2, vendita: 3, rimborso: 4 };
   const fineMese = m => m + '-31';
   const meseDi = d => d.slice(0, 7);
+  const mesePrima = m => { let [y, n] = m.split("-").map(Number); n--; if (!n) { n = 12; y--; } return y + "-" + String(n).padStart(2, "0"); };
 
   function valorePosizione(codice, quantita, prezzo) { return quantita * prezzo / scala(codice); }
 
@@ -128,16 +129,19 @@
     // Dopo lo storico: quantità dell'ultimo mese Excel + movimenti successivi, valorizzate ai prezzi di fine mese.
     const ultimoPz = Object.values(pz).flat().reduce((a, x) => (x.mese > a ? x.mese : a), '');
     const finoA = opz.finoA || ultimoPz || ultimoSto;
-    if (!ultimoSto || !finoA || finoA <= ultimoSto) return out;
+    // Senza Excel (conto nuovo) si parte da zero il mese prima del primo movimento o comunicato.
+    const primo = [...(dati.movimenti || []), ...com].map(x => x.data).filter(Boolean).sort()[0];
+    const partenza = ultimoSto || (primo && mesePrima(meseDi(primo)));
+    if (!partenza || !finoA || finoA <= partenza) return out;
     const q = {}; let liq = 0;
-    sto.filter(r => r.mese === ultimoSto).forEach(r => {
+    sto.filter(r => r.mese === partenza).forEach(r => {
       if (r.codice === 'LIQUIDITA') liq = r.valore || 0;
       else if (!NON_POSIZIONI.includes(r.codice) && !CODICI_FUORI.includes(r.codice) && r.quantita != null) q[r.codice] = r.quantita;
     });
-    const mov = (dati.movimenti || []).filter(x => x.data > fineMese(ultimoSto)).sort((a, b) => a.data.localeCompare(b.data));
-    const cassa = com.filter(c => c.data > fineMese(ultimoSto) && ['versamento', 'prelievo', 'bollo', 'imposta', 'commissione'].includes(c.tipo));
-    let allianz = (sto.filter(r => r.codice === 'ALLIANZ' && r.mese === ultimoSto)[0] || {}).valore || 0;
-    for (const m of mesiTra(ultimoSto, finoA).slice(1)) {
+    const mov = (dati.movimenti || []).filter(x => x.data > fineMese(partenza)).sort((a, b) => a.data.localeCompare(b.data));
+    const cassa = com.filter(c => c.data > fineMese(partenza) && ['versamento', 'prelievo', 'bollo', 'imposta', 'commissione'].includes(c.tipo));
+    let allianz = (sto.filter(r => r.codice === 'ALLIANZ' && r.mese === partenza)[0] || {}).valore || 0;
+    for (const m of mesiTra(partenza, finoA).slice(1)) {
       for (const x of mov.filter(x => meseDi(x.data) === m)) {
         if (x.tipo === 'acquisto' || x.tipo === 'trasferimento') q[x.codice] = (q[x.codice] || 0) + x.quantita;
         if (x.tipo === 'vendita' || x.tipo === 'rimborso') q[x.codice] = Math.max(0, (q[x.codice] || 0) - x.quantita);
