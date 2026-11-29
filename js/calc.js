@@ -91,7 +91,9 @@
 
   function serieMensile(dati, pz, opz) {
     opz = opz || {};
-    const fuoriCod = new Set((dati.fuori || []).map(x => x.codice));
+    // codiciFuori: solo questi beni fuori Fineco (es. beni reali senza previdenza); gli altri restano esclusi.
+    const tuttiFuori = new Set([...(dati.fuori || []).map(x => x.codice), ...CODICI_FUORI]);
+    const fuoriCod = new Set((dati.fuori || []).map(x => x.codice).filter(c => !opz.codiciFuori || opz.codiciFuori.includes(c)));
     const sto = dati.storico || [];
     const mesiSto = [...new Set(sto.filter(r => !['VERSAMENTI', 'VERSAMENTI_M', 'PRELIEVI', 'TOTALE'].includes(r.codice) && (r.valore || 0) !== 0).map(r => r.mese))].sort();
     const fl = flussiStorico(dati);
@@ -107,7 +109,7 @@
       let vf = 0, vo = 0, ff = (fl[m] || 0) + flussoCom(m), fo = 0; const qm = {}; let lm = 0;
       for (const r of righe) {
         if (NON_POSIZIONI.includes(r.codice) && r.codice !== 'LIQUIDITA') continue;
-        if (fuoriCod.has(r.codice) || CODICI_FUORI.includes(r.codice)) {
+        if (tuttiFuori.has(r.codice)) {
           if (!fuoriCod.has(r.codice)) continue;
           vo += r.valore || 0;
           const q = r.codice === 'PESOS_G' ? null : r.quantita;
@@ -152,9 +154,9 @@
       for (const [cod, qq] of Object.entries(q)) { if (qq <= 1e-9) continue; const p = prezzoA(pz, cod, m); if (!p) { manca = true; continue; } vf += valorePosizione(cod, qq, p.prezzo); }
       let vo = 0, fo = 0;
       for (const c of com.filter(c => meseDi(c.data) === m)) {
-        if (c.tipo === 'quantita_fuori') { ultimeQ[c.codice] = (ultimeQ[c.codice] || 0) + (c.quantita || 0); fo += c.importo || 0; }
+        if (c.tipo === 'quantita_fuori') { ultimeQ[c.codice] = (ultimeQ[c.codice] || 0) + (c.quantita || 0); if (fuoriCod.has(c.codice)) fo += c.importo || 0; }
         if (c.tipo === 'valore_fuori' && c.codice === 'ALLIANZ') allianz = c.importo || 0;
-        if (c.tipo === 'versamento_fuori') fo += c.importo || 0;
+        if (c.tipo === 'versamento_fuori' && (!c.codice || fuoriCod.has(c.codice))) fo += c.importo || 0;
       }
       for (const cod of fuoriCod) {
         if (cod === 'ALLIANZ') { vo += allianz; continue; }
@@ -181,11 +183,57 @@
     return f - 1;
   }
 
-  function sommaSerie(a, b) {
-    const mesi = [...new Set([...a, ...b].map(x => x.mese))].sort(); let ua = null, ub = null;
-    return mesi.map(m => { const xa = a.find(x => x.mese === m), xb = b.find(x => x.mese === m); if (xa) ua = xa; if (xb) ub = xb;
-      return { mese: m, valore: (ua ? ua.valore : 0) + (ub ? ub.valore : 0), flusso: (xa ? xa.flusso || 0 : 0) + (xb ? xb.flusso || 0 : 0),
-        versato: (ua ? ua.versato || 0 : 0) + (ub ? ub.versato || 0 : 0) }; });
+  // Somma mese per mese di più serie; una serie senza il mese conta con il suo ultimo valore.
+  function sommaSerie(...serie) {
+    const mesi = [...new Set(serie.flat().map(x => x.mese))].sort(); const ultimi = serie.map(() => null);
+    return mesi.map(m => { let valore = 0, flusso = 0, versato = 0;
+      serie.forEach((s, i) => { const x = s.find(y => y.mese === m); if (x) { ultimi[i] = x; flusso += x.flusso || 0; } const u = ultimi[i]; if (u) { valore += u.valore; versato += u.versato || 0; } });
+      return { mese: m, valore, flusso, versato }; });
+  }
+
+  // Per i beni di cui non conosciamo i versamenti (fondo pensione): ogni variazione conta come versamento, quindi rendimento zero.
+  function senzaRendimento(serie) {
+    return (serie || []).map((x, i, a) => ({ ...x, flusso: i ? x.valore - a[i - 1].valore : 0, versato: x.valore }));
+  }
+
+  const nMesi = (da, a) => (+a.slice(0, 4) - +da.slice(0, 4)) * 12 + (+a.slice(5, 7) - +da.slice(5, 7));
+  const validi = serie => (serie || []).filter(x => x.valore > 0);
+
+  // TWR dal primo all'ultimo mese; annualizzato solo con almeno 12 mesi.
+  function twrAnnuo(serie) {
+    const s = validi(serie); if (s.length < 2) return { totale: null, annuo: null, mesi: 0 };
+    const mesi = nMesi(s[0].mese, s[s.length - 1].mese), totale = rendimentoTWR(s, s[0].mese, s[s.length - 1].mese);
+    return { totale, annuo: totale != null && mesi >= 12 ? Math.pow(1 + totale, 12 / mesi) - 1 : null, mesi };
+  }
+
+  // MWR (IRR): valore iniziale come primo versamento, flussi a fine mese, valore finale come incasso. Tasso mensile per bisezione.
+  function mwrAnnuo(serie) {
+    const s = validi(serie); if (s.length < 2) return { totale: null, annuo: null, mesi: 0 };
+    const t0 = s[0].mese, cf = [[0, -s[0].valore], ...s.slice(1).map(x => [nMesi(t0, x.mese), -(x.flusso || 0)])];
+    const n = nMesi(t0, s[s.length - 1].mese); cf.push([n, s[s.length - 1].valore]);
+    const van = r => cf.reduce((a, [t, c]) => a + c / Math.pow(1 + r, t), 0);
+    let lo = -0.5, hi = 0.5; if (van(lo) * van(hi) > 0) return { totale: null, annuo: null, mesi: n };
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (van(lo) * van(m) <= 0) hi = m; else lo = m; }
+    const r = (lo + hi) / 2;
+    return { totale: Math.pow(1 + r, n) - 1, annuo: n >= 12 ? Math.pow(1 + r, 12) - 1 : null, mesi: n };
+  }
+
+  function rendimentiMensili(serie) {
+    const out = []; for (let i = 1; i < (serie || []).length; i++) { const p = serie[i - 1], x = serie[i]; if (p.valore > 0) out.push({ mese: x.mese, r: (x.valore - (x.flusso || 0)) / p.valore - 1 }); }
+    return out;
+  }
+
+  // Calo massimo sull'indice TWR (versamenti esclusi): da picco a minimo, e quando è tornato al picco.
+  function caloMassimo(serie) {
+    let idx = 1, max = 1, mPicco = (serie[0] || {}).mese, best = { calo: 0, picco: null, minimo: null, recupero: null, mesiRecupero: null };
+    let cand = null;
+    rendimentiMensili(serie).forEach(({ mese, r }) => {
+      idx *= 1 + r;
+      if (idx >= max) { if (cand && !cand.recupero) { cand.recupero = mese; cand.mesiRecupero = nMesi(cand.picco, mese); } max = idx; mPicco = mese; cand = null; return; }
+      const calo = idx / max - 1;
+      if (calo < best.calo) { best = { calo, picco: mPicco, minimo: mese, recupero: null, mesiRecupero: null }; cand = best; }
+    });
+    return best;
   }
 
   function rendimentiPerAnno(serieFineco, serieFuori) {
@@ -275,5 +323,5 @@
     return [...comprati].filter(c => !((ultimo.q || {})[c] > 1e-9)).sort((a, b) => ultimaData[b].localeCompare(ultimaData[a]));
   }
 
-  Object.assign(g, { eNominale, valorePosizione, posizioni, operazioni, indicizzaPrezzi, prezzoA, serieMensile, rendimentoTWR, sommaSerie, rendimentiPerAnno, costiPerAnno, rendimentoStrumento, titoliChiusi, CODICI_FUORI });
+  Object.assign(g, { eNominale, valorePosizione, posizioni, operazioni, indicizzaPrezzi, prezzoA, serieMensile, rendimentoTWR, sommaSerie, senzaRendimento, twrAnnuo, mwrAnnuo, rendimentiMensili, caloMassimo, rendimentiPerAnno, costiPerAnno, rendimentoStrumento, titoliChiusi, CODICI_FUORI });
 })(typeof window !== 'undefined' ? window : globalThis);
