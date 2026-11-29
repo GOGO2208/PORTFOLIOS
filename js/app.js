@@ -245,18 +245,18 @@
       $('#postab').closest('table').hidden = !conF; contenitore.querySelector('#g-titoli h3.gruppo').hidden = !conF;
       $('#postab').innerHTML = !conF ? '' : righePos.map(r => `<tr class="cliccabile" tabindex="0" data-codice="${esc(r.k)}">
         <td><div class="nome-c"><span class="avatar mini s1" aria-hidden="true">${esc(iniziali(r.nome))}</span><div><strong>${esc(r.nome)}</strong><div class="sub">${esc(st(r.k).isin || r.k)}</div></div></div></td>
-        <td><span class="tag">${esc(r.tipo)}</span></td>
-        <td class="r num">${fmt(r.q, eNominale(r.k) ? 0 : (r.q % 1 ? 3 : 0))}${eNominale(r.k) ? ' nom.' : ''}<div class="sub">${r.pmc != null ? '× ' + fmt(r.pmc) : '—'}${r.pmc != null && !r.pmcComunicato ? ' · da contabili' : ''}</div></td>
-        <td class="r num">${r.p ? fmt(r.p.prezzo) : '—'}${r.p && r.p.vecchio ? `<div class="sub avviso">prezzo del ${ggmm(r.p.dataFonte)}</div>` : ''}</td>
+        <td class="pc"><span class="tag">${esc(r.tipo)}</span></td>
+        <td class="r num pc">${fmt(r.q, eNominale(r.k) ? 0 : (r.q % 1 ? 3 : 0))}${eNominale(r.k) ? ' nom.' : ''}<div class="sub">${r.pmc != null ? '× ' + fmt(r.pmc) : '—'}${r.pmc != null && !r.pmcComunicato ? ' · da contabili' : ''}</div></td>
+        <td class="r num pc">${r.p ? fmt(r.p.prezzo) : '—'}${r.p && r.p.vecchio ? `<div class="sub avviso">prezzo del ${ggmm(r.p.dataFonte)}</div>` : ''}</td>
         <td class="r num"><strong>${eur(r.val)}</strong>${r.gain != null ? `<div class="sub ${cls(r.gain)}">${segno(r.gain)} (${pct(r.gain / r.costo, 2)})</div>` : ''}</td>
         <td class="r num">${peso(r.val)}</td></tr>`).join('') +
-        `<tr><td><div class="nome-c"><span class="avatar mini s0" aria-hidden="true">€</span><div><strong>Liquidità</strong><div class="sub">sul conto Fineco</div></div></div></td><td><span class="tag">Liquidità</span></td><td></td><td></td><td class="r num"><strong>${eur(rigaLiq.val)}</strong></td><td class="r num">${peso(rigaLiq.val)}</td></tr>`;
+        `<tr><td><div class="nome-c"><span class="avatar mini s0" aria-hidden="true">€</span><div><strong>Liquidità</strong><div class="sub">sul conto Fineco</div></div></div></td><td class="pc"><span class="tag">Liquidità</span></td><td class="pc"></td><td class="pc"></td><td class="r num"><strong>${eur(rigaLiq.val)}</strong></td><td class="r num">${peso(rigaLiq.val)}</td></tr>`;
       const gruppo = (b, titolo, col3) => { const rr = righeFuori.filter(r => r.blocco === b); if (!rr.length || !inVista(b)) return '';
         return `<h3 class="gruppo">${titolo}</h3><table><thead><tr><th>Nome</th><th>Categoria</th><th class="r">${col3}</th>${b === 'beni' ? '<th class="r">Valore di ingresso</th>' : ''}<th class="r">Valore di mercato</th><th class="r">Peso</th></tr></thead><tbody id="${b}tab">
           ${rr.map(r => `<tr><td><div class="nome-c"><span class="avatar mini ${BLOCCHI[b].col}" aria-hidden="true">${esc(iniziali(r.nome))}</span><div><strong>${esc(r.nome)}</strong>${r.nota ? `<div class="sub">${esc(r.nota)}</div>` : ''}</div></div></td>
-            <td><span class="tag">${esc(r.tipo)}</span></td>
-            <td class="r num">${b === 'previdenza' ? '—' : `${r.q != null ? fmt(r.q, r.q % 1 ? 1 : 0) + r.uq : '—'}<div class="sub">${r.p ? '× ' + fmt(r.p.prezzo) : ''}${r.p && r.p.vecchio ? ` <span class="avviso">del ${ggmm(r.p.dataFonte)}</span>` : ''}</div>`}</td>
-            ${b === 'beni' ? `<td class="r num">${r.carico != null ? eur(r.carico) + `<div class="sub">${nomeMese(r.ingresso)}</div>` : '—'}</td>` : ''}
+            <td class="pc"><span class="tag">${esc(r.tipo)}</span></td>
+            <td class="r num${b === 'previdenza' ? ' pc' : ''}">${b === 'previdenza' ? '—' : `${r.q != null ? fmt(r.q, r.q % 1 ? 1 : 0) + r.uq : '—'}<div class="sub">${r.p ? '× ' + fmt(r.p.prezzo) : ''}${r.p && r.p.vecchio ? ` <span class="avviso">del ${ggmm(r.p.dataFonte)}</span>` : ''}</div>`}</td>
+            ${b === 'beni' ? `<td class="r num pc">${r.carico != null ? eur(r.carico) + `<div class="sub">${nomeMese(r.ingresso)}</div>` : '—'}</td>` : ''}
             <td class="r num"><strong>${eur(r.val)}</strong>${r.gain != null ? `<div class="sub ${cls(r.gain)}">${segno(r.gain)} (${pct(r.gain / r.carico, 2)})</div>` : ''}</td><td class="r num">${peso(r.val)}</td></tr>`).join('')}</tbody></table>`; };
       $('#g-fuori').innerHTML = gruppo('beni', 'Beni reali', 'Quantità · prezzo') + gruppo('previdenza', 'Previdenza', '') +
         (righeFuori.length && (inVista('beni') || inVista('previdenza')) ? '<p class="nota">Oro e monete al prezzo Denaro di Confinvest (quanto si incasserebbe vendendo). Il valore di ingresso è quanto valeva il bene quando è entrato nel portafoglio: per i beni già posseduti o ricevuti in regalo il prezzo d\'acquisto non si conosce, quindi il guadagno si misura da quel momento. Il fondo pensione si aggiorna quando arriva l\'estratto.</p>' : '');
@@ -294,7 +294,7 @@
       const acq = (dati.movimenti || []).filter(m => m.codice === k && ['acquisto', 'vendita', 'rimborso', 'trasferimento'].includes(m.tipo)).sort((a, b) => b.data.localeCompare(a.data));
       $('#pcontenuto').innerHTML = `<div class="sub">${esc(s.classe)}${s.isin ? ' · ' + esc(s.isin) : ''}</div><h3>${esc(s.nome)}</h3><p>${esc(s.descrizione)}</p>
         <dl class="fatti">${s.ter && s.ter !== '—' ? `<dt>Costo annuo (TER)</dt><dd>${esc(s.ter)}</dd>` : ''}${(s.caratteristiche || []).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-        ${r ? `<div class="kpis due"><div class="kpi"><div class="etichetta">Prezzo medio</div><div class="v num">${r.pmc != null ? fmt(r.pmc) : '—'}</div></div><div class="kpi"><div class="etichetta">Guadagno</div><div class="v num ${cls(r.gain)}">${r.gain != null ? segno(r.gain) : '—'}</div></div></div>` : ''}
+        ${r ? `<div class="kpis due"><div class="kpi"><div class="etichetta">Quote</div><div class="v num">${fmt(r.q, eNominale(k) ? 0 : (r.q % 1 ? 3 : 0))}${eNominale(k) ? ' nom.' : ''}</div></div><div class="kpi"><div class="etichetta">Prezzo</div><div class="v num">${r.p ? fmt(r.p.prezzo) : '—'}</div>${r.p && r.p.vecchio ? `<div class="sub avviso">del ${ggmm(r.p.dataFonte)}</div>` : ''}</div><div class="kpi"><div class="etichetta">Prezzo medio</div><div class="v num">${r.pmc != null ? fmt(r.pmc) : '—'}</div></div><div class="kpi"><div class="etichetta">Guadagno</div><div class="v num ${cls(r.gain)}">${r.gain != null ? segno(r.gain) : '—'}</div></div></div>` : ''}
         ${bloccoRendimento(rendimentoStrumento(dati, serieF, pz, k, oggi))}
         <h4>Operazioni</h4><div class="scorre"><table><thead><tr><th>Data</th><th>Tipo</th><th class="r">Quantità</th><th class="r">Prezzo</th></tr></thead><tbody>
         ${acq.map(m => `<tr><td>${dataIt(m.data)}</td><td>${ETICHETTE[m.tipo]}</td><td class="r num">${fmt(m.quantita, m.quantita % 1 ? 3 : 0)}</td><td class="r num">${fmt(m.prezzo, 3)}</td></tr>`).join('')}</tbody></table></div>
@@ -384,7 +384,17 @@
     let attesa = null, larg = $('#mappa').clientWidth;
     window.addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { if ($('#mappa') && $('#mappa').clientWidth !== larg) { larg = $('#mappa').clientWidth; const rr = righeVista(); mappa(rr, rr.reduce((a, r) => a + Math.max(0, r.val || 0), 0)); } }, 150); });
 
-    tabChiusi(); aggiorna(); tabOperazioni(); tabMovimenti(); tabCosti();
+    // Su telefono ogni riga diventa una scheda: a ogni cella serve l'etichetta della sua colonna (data-label, letta dal CSS).
+    function etichette() {
+      contenitore.querySelectorAll('table:not(.calendario)').forEach(t => {
+        const intest = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+        t.classList.add('carte');
+        t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (intest[i]) td.dataset.label = intest[i]; }));
+      });
+    }
+    contenitore.addEventListener('click', etichette); contenitore.addEventListener('change', etichette);
+
+    tabChiusi(); aggiorna(); tabOperazioni(); tabMovimenti(); tabCosti(); etichette();
   }
   g.avvia = avvia;
 })(window);

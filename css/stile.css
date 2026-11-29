@@ -143,6 +143,20 @@ td.cal.vuota{background:transparent}
 @media (max-width:900px){.eroe{grid-template-columns:minmax(0,1fr);padding:16px}.griglia-pat{grid-template-columns:minmax(0,1fr)}.ripartizione{grid-template-columns:minmax(0,1fr);justify-items:center}.ripartizione #barre{width:100%}.mappa{height:260px}}
 @media (max-width:480px){.stats{gap:12px}.stat .v{font-size:18px}}
 
+@media (max-width:640px){
+  .riquadro.scorre{overflow-x:visible}
+  table.carte,table.carte tbody{display:block}
+  table.carte thead{display:none}
+  table.carte tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  table.carte tr:last-child{border-bottom:0}
+  table.carte td{display:block;border:0;padding:0;white-space:normal;text-align:left;min-width:0}
+  table.carte td:first-child{grid-column:1/-1}
+  table.carte td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font:600 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+  table.carte td:empty{display:none}
+  table.carte td.r,table.carte th.r{text-align:left}
+  #g-titoli table.carte td.pc{display:none}
+}
+
 /* maschera password */
 .accesso{max-width:380px;margin:12vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
 .accesso input{width:100%;font:500 16px var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:10px 0}
