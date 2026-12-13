@@ -1,7 +1,7 @@
 // Motore di calcolo del portafoglio: funzioni pure, senza DOM.
-// Importi in euro; i titoli "nominali" (BTP, BOT, OAT) hanno quantità nominale e prezzo per 100.
+// Importi in euro; i titoli "nominali" (BTP, BOT, OAT e obbligazioni con codice a scadenza, es. BMW-SE27) hanno quantità nominale e prezzo per 100.
 (function (g) {
-  const eNominale = c => /^(BTP|BOT|OAT)-/.test(c || '');
+  const eNominale = c => /^(BTP|BOT|OAT)-|-\d{0,2}[A-Z]{2}\d{2}$/.test(c || '');
   const scala = c => (eNominale(c) ? 100 : 1);
   const r2 = x => Math.round(x * 100) / 100;
   const CODICI_FUORI = ['ORO_G', 'STERLINA_POST74', 'MARENGO_FR', 'PESOS_G', 'ALLIANZ'];
