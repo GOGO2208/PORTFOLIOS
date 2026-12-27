@@ -67,6 +67,9 @@
  "BD54H2": {"nome":"Vontobel Express su banche europee 2029","isin":"DE000BD54H28","classe":"Certificato","ter":"—","fisc":"diversi","nominale":false,
   "descrizione":"Un certificato Vontobel legato a quattro banche: Barclays, BBVA, UniCredit e Deutsche Bank. Paga 1,25 € al mese a certificato (con memoria: i premi saltati vengono recuperati) finché la peggiore delle quattro resta sopra il 60% del valore iniziale. Da marzo 2027 può essere rimborsato in anticipo a 100. Se a scadenza la peggiore è sotto il 60%, si perde capitale.",
   "caratteristiche":[["Sottostanti","Barclays, BBVA, UniCredit, Deutsche Bank"],["Premio","1,25 € al mese con memoria"],["Barriera","60% per premio e capitale"],["Rimborso anticipato","da marzo 2027 al 100%"],["Scadenza","03/09/2029"],["Tassazione","26%, redditi diversi"]]},
+ "NA7778": {"nome":"Natixis Premi Fissi su Leonardo, STMicroelectronics e Prysmian 2028","isin":"IT0006777780","classe":"Certificato","ter":"—","fisc":"diversi","nominale":false,
+  "descrizione":"Un certificato Natixis legato a tre titoli italiani: Leonardo, STMicroelectronics e Prysmian. Paga 12,50 € al mese a certificato (1,25% del nominale di 1.000 €) in ogni caso, anche se i titoli scendono. Da marzo 2027 può essere rimborsato in anticipo se il peggiore dei tre è sopra la soglia, che parte dal 100% e scende fino all'83%. Se a scadenza il peggiore è sotto il 50% del valore iniziale, si perde capitale.",
+  "caratteristiche":[["Sottostanti","Leonardo, STMicroelectronics, Prysmian"],["Premio","12,50 € al mese, incondizionato"],["Barriera","50% sul capitale, solo a scadenza"],["Rimborso anticipato","da marzo 2027, soglia dal 100% all'83%"],["Scadenza","20/09/2028"],["Tassazione","26%, redditi diversi"]]},
  "BRYN": {"nome":"Berkshire Hathaway B","isin":"US0846707026","classe":"Azioni","ter":"—","fisc":"diversi","nominale":false,
   "descrizione":"L'azione della holding di Warren Buffett: possiede assicurazioni, ferrovie, energia e grandi partecipazioni in società quotate. Non paga dividendi. Comprata in dollari; qui è valutata al prezzo in euro della Borsa di Francoforte.",
   "caratteristiche":[["Valuta","USD (prezzo in EUR da Xetra)"],["Dividendi","Nessuno"],["Tassazione","26%, redditi diversi (compensa le minus)"]]},
@@ -75,5 +78,11 @@
   "caratteristiche":[["Sottostante","Oro fisico"],["Valuta","USD, quotato in EUR su Borsa Italiana"],["Tassazione","26%, redditi diversi"]]},
  "ALLIANZ": {"nome":"Fondo pensione Allianz Previdenza","isin":"","classe":"Previdenza","ter":"—","fisc":"previdenza","nominale":false,
   "descrizione":"Fondo pensione complementare. Il valore si aggiorna quando arriva l'estratto conto Allianz.","caratteristiche":[["Valore","Aggiornato a ogni estratto conto"]]},
+ "PRY": {"nome":"Prysmian","isin":"IT0004176001","classe":"Azioni","ter":"—","fisc":"diversi","nominale":false,
+  "descrizione":"Azione italiana: Prysmian produce cavi per energia e telecomunicazioni, ed è tra i leader mondiali del settore. Quotata a Milano.",
+  "caratteristiche":[["Valuta","EUR (Borsa di Milano)"],["Dividendi","Una volta l'anno"],["Tassazione","26%, redditi diversi (compensa le minus); Tobin Tax 0,2% sull'acquisto"]]},
+ "SPCX": {"nome":"SpaceX","isin":"US84615Q1031","classe":"Azioni","ter":"—","fisc":"diversi","nominale":false,
+  "descrizione":"L'azione di SpaceX, la società di Elon Musk che costruisce razzi e gestisce la rete satellitare Starlink. Comprata e venduta in dollari; qui è valutata in euro al cambio del giorno.",
+  "caratteristiche":[["Valuta","USD"],["Dividendi","Nessuno"],["Tassazione","26%, redditi diversi (compensa le minus)"]]},
  "LIQUIDITA": {"nome":"Liquidità sul conto Fineco","isin":"","classe":"Liquidità","ter":"—","fisc":"—","nominale":false,"descrizione":"Soldi disponibili sul conto corrente.","caratteristiche":[]}
 }
