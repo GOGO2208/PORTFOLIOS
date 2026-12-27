@@ -13,9 +13,10 @@
 @media (prefers-color-scheme: dark){:root{
   --bg:#0f1715; --surface:#16211e; --ink:#e4ece9; --muted:#93a39d; --line:#26332f;
   --accent:#6fb3d2; --accent-soft:#1a2f38; --up:#5cc58f; --down:#ef7d70; --warn:#e0b45a;
-  --c1:#6fb3d2; --c2:#5cc58f; --c3:#d9b45a; --c4:#b19ad6; --c5:#93a39d; --c6:#9fd3ea; color-scheme:dark}}
+  --c1:#6fb3d2; --c2:#5cc58f; --c3:#d9b45a; --c4:#b19ad6; --c5:#93a39d; --c6:#9fd3ea; color-scheme:dark;
   --s0:#4a5652; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; --su-s:#ffffff; --su-s3:#0b0b0b; --div-pos:#5cc58f; --div-neg:#ef7d70; --div-mid:#383835;
   --eroe-a:#16252b; --eroe-b:#231f17;
+}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
@@ -138,6 +139,8 @@ td.cal{font-family:var(--mono);border:2px solid var(--surface);border-radius:6px
 td.cal-pos{background:color-mix(in oklab,var(--div-pos) var(--p),var(--div-mid))}
 td.cal-neg{background:color-mix(in oklab,var(--div-neg) var(--p),var(--div-mid))}
 td.cal.vuota{background:transparent}
+#calendario{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table.calendario tbody th,table.calendario thead th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 :root td.cal.forte{color:#ffffff}
 @media (prefers-color-scheme: dark){:root td.cal.forte{color:#0b0b0b}}
 @media (max-width:900px){.eroe{grid-template-columns:minmax(0,1fr);padding:16px}.griglia-pat{grid-template-columns:minmax(0,1fr)}.ripartizione{grid-template-columns:minmax(0,1fr);justify-items:center}.ripartizione #barre{width:100%}.mappa{height:260px}}
@@ -145,6 +148,9 @@ td.cal.vuota{background:transparent}
 
 @media (max-width:640px){
   .riquadro.scorre{overflow-x:visible}
+  table.calendario{font-size:12px}
+  table.calendario th,table.calendario td{padding:5px 4px}
+  td.cal{min-width:38px}
   table.carte,table.carte tbody{display:block}
   table.carte thead{display:none}
   table.carte tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -162,3 +168,12 @@ td.cal.vuota{background:transparent}
 .accesso input{width:100%;font:500 16px var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:10px 0}
 .accesso button{width:100%;background:var(--accent);color:var(--surface);border:0;border-radius:8px;padding:10px;font:600 15px var(--body);cursor:pointer}
 .errore{color:var(--down);font-size:14px;min-height:1.4em}
+
+/* iPhone "Aumenta contrasto": testi secondari e bordi più marcati */
+@media (prefers-contrast: more){
+  :root{--muted:#3d4945; --line:#a9b4af}
+  .tessera,.t-val,.t-ini{opacity:1}
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){
+  :root{--muted:#c3d0cb; --line:#4d5e58; --ink:#ffffff; --surface:#111a17; --bg:#000000}
+}

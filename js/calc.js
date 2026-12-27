@@ -98,7 +98,11 @@
     const mesiSto = [...new Set(sto.filter(r => !['VERSAMENTI', 'VERSAMENTI_M', 'PRELIEVI', 'TOTALE'].includes(r.codice) && (r.valore || 0) !== 0).map(r => r.mese))].sort();
     const fl = flussiStorico(dati);
     const com = dati.comunicati || [];
-    const flussoCom = m => com.filter(c => meseDi(c.data) === m && (c.tipo === 'versamento' || c.tipo === 'prelievo'))
+    // Un comunicato non si somma alla riga Excel dello stesso tipo e mese (l'Excel compilato ogni mese lo riporta già).
+    const usaPrelExcel = !(dati.persona && dati.persona.prelieviExcel === 'ignora');
+    const meseExcel = { versamento: new Set(sto.filter(r => r.codice === 'VERSAMENTI').map(r => r.mese)),
+      prelievo: new Set(usaPrelExcel ? sto.filter(r => r.codice === 'PRELIEVI').map(r => r.mese) : []) };
+    const flussoCom = m => com.filter(c => meseDi(c.data) === m && (c.tipo === 'versamento' || c.tipo === 'prelievo') && !meseExcel[c.tipo].has(m))
       .reduce((s, c) => s + (c.tipo === 'versamento' ? 1 : -1) * Math.abs(c.importo || 0), 0);
     const usaFineco = !opz.soloFuori, usaFuori = !!opz.fuori;
     const out = []; let versato = 0;
